@@ -9,7 +9,8 @@ app.disable('x-powered-by');app.set('trust proxy',1);
 app.use((req,res,next)=>{
     res.set({
         'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
-        'Cross-Origin-Resource-Policy':'same-origin'
+        'Cross-Origin-Resource-Policy':'same-origin',
+        'Content-Security-Policy':"frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     });
     if(process.env.NODE_ENV==='production'){
         if(!req.secure && req.path!=='/health' && process.env.SITE_URL){
@@ -49,6 +50,7 @@ app.use('/api/caixa',require('./routes/caixa')(require('./config/supabase')));
 app.use('/api/orcamentos',require('./routes/orcamentos')(require('./config/supabase')));
 app.use('/api/organizacao',require('./routes/organizacao')(require('./config/supabase')));
 app.use('/api/estetica',require('./routes/estetica')(require('./config/supabase')));
+app.get(['/crm-paciente.html','/documentos-dialog.html','/estetica.html','/notas.html'],(req,res)=>res.status(404).json({sucesso:false,mensagem:'Página não encontrada.'}));
 app.use('/assets/ocr',express.static(path.join(__dirname,'node_modules/tesseract.js/dist'),{index:false}));
 app.use('/assets/ocr-core',express.static(path.join(__dirname,'node_modules/tesseract.js-core'),{index:false}));
 app.use('/assets/ocr-lang',express.static(path.join(__dirname,'node_modules/@tesseract.js-data/por/4.0.0_best_int'),{index:false}));
