@@ -348,10 +348,20 @@ async function atualizarAcompanhamento(id, body) {
     const itemId=Number(id);
     if(!Number.isSafeInteger(itemId)||itemId<=0)throw falha('Agendamento inválido.');
     const values={};
+    let horario=null;
+    if(body&&body.atendido===true){
+        const {data:alvo,error:erroAlvo}=await supabase.from('agendamentos').select('data_avaliacao').eq('id',itemId).neq('status','cancelado').maybeSingle();
+        if(erroAlvo)throw erroAlvo;
+        if(!alvo)throw falha('Agendamento não encontrado ou cancelado.',404);
+        // O atendimento vale no horário agendado; se ainda não chegou, vale agora.
+        const agendado=new Date(alvo.data_avaliacao);
+        const agora=new Date();
+        horario=(Number.isFinite(agendado.getTime())&&agendado<=agora?agendado:agora).toISOString();
+    }
     for(const [input,column] of [['lembrete_enviado','lembrete_enviado_em'],['paciente_confirmado','confirmado_em'],['atendido','atendido_em']]){
         if(Object.prototype.hasOwnProperty.call(body,input)){
             if(typeof body[input]!=='boolean')throw falha('Marcação inválida.');
-            values[column]=body[input]?new Date().toISOString():null;
+            values[column]=body[input]?(column==='atendido_em'?horario:new Date().toISOString()):null;
         }
     }
     if(!Object.keys(values).length)throw falha('Nenhuma marcação informada.');

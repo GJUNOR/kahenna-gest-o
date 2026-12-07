@@ -279,6 +279,26 @@ function renderizarCalendario() {
     }));
 }
 
+document.addEventListener("change", async (evento) => {
+    const caixa = evento.target.closest?.("[data-agenda-atendido]");
+    if (!caixa || caixa.disabled) return;
+    const desejado = caixa.checked;
+    caixa.disabled = true;
+    try {
+        const resposta = await fetch("/api/agendamentos/" + encodeURIComponent(caixa.dataset.agendaAtendido) + "/acompanhamento", {
+            method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ atendido: desejado })
+        });
+        if (resposta.status === 401) { location.replace("/login.html"); return; }
+        const resultado = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) throw new Error(resultado.mensagem || "Não foi possível atualizar o atendimento.");
+        await carregarAgenda();
+    } catch (erro) {
+        caixa.checked = !desejado;
+        caixa.disabled = false;
+        mostrarMensagem(erro.message);
+    }
+});
+
 function criarCartaoAgendamento(item) {
     const paciente = item.paciente || {};
     const retorno = Boolean(item.retorno_de) || String(item.observacao || "").trim().toLowerCase() === "retorno";
@@ -288,7 +308,7 @@ function criarCartaoAgendamento(item) {
         new Date(item.data_avaliacao)
     );
     return `<article class="appointment-card${retorno ? " appointment-return" : ""}${item.atendido_em ? " appointment-attended" : ""}" data-id="${escaparAtributo(item.id)}">
-        <div class="crm-agenda-top"><button type="button" class="crm-agenda-patient" data-ver-paciente="${escaparAtributo(item.visitante_id)}" data-ficha-secao="atendimentos">${escaparHTML(paciente.nome || "Paciente")}</button><button type="button" class="crm-agenda-edit" data-agenda-pagamento="${escaparAtributo(item.visitante_id)}" aria-label="Receber pagamento" title="Receber pagamento"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></button><button type="button" class="crm-agenda-edit" aria-label="Editar horário de ${escaparAtributo(paciente.nome||'paciente')}" title="Editar horário"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div>
+        <div class="crm-agenda-top"><button type="button" class="crm-agenda-patient" data-ver-paciente="${escaparAtributo(item.visitante_id)}" data-ficha-secao="atendimentos">${escaparHTML(paciente.nome || "Paciente")}</button><button type="button" class="crm-agenda-edit" data-agenda-pagamento="${escaparAtributo(item.visitante_id)}" aria-label="Receber pagamento" title="Receber pagamento"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></button><label class="agenda-atendido" title="Confirmar atendimento"><input type="checkbox" data-agenda-atendido="${escaparAtributo(item.id)}"${item.atendido_em ? " checked" : ""} aria-label="Confirmar atendimento de ${escaparAtributo(paciente.nome||'paciente')}"><span aria-hidden="true"><i class="fa-solid fa-check"></i></span></label><button type="button" class="crm-agenda-edit" aria-label="Editar horário de ${escaparAtributo(paciente.nome||'paciente')}" title="Editar horário"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div>
         ${observacao && observacao.toLowerCase() !== "retorno" ? `<small class="agenda-card-note">${escaparHTML(observacao)}</small>` : ""}
         <small class="agenda-card-details"><span class="agenda-card-status">${status}</span><time>${escaparHTML(horario)}</time></small>
     </article>`;

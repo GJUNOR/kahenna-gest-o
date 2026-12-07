@@ -169,10 +169,14 @@ html body.crm-page .sidebar .menu a[data-admin-only][hidden]{display:none!import
   }
 }
 .crm-patients-page .patients-table .paciente-dados {
-  overflow-x: auto;
+  min-width: 0;
+  overflow: hidden;
 }
 .crm-patients-page .patients-table .paciente-dados strong {
-  max-width: none !important;
+  display: block;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 @media (max-width: 760px) {
