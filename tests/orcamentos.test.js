@@ -4,7 +4,7 @@ test('Orçamento: preços confirmados, ml, pagamento dividido, taxas, atomicidad
  const {pg,db}=await preparar(),u={id:usuario,email:'teste@example.invalid'};try{
  const s=require('../services/orcamentos').criarServico(db),catalogo=await s.catalogo();assert.deepEqual(catalogo.map(i=>[i.nome,Number(i.valor)]).sort(),[['Preenchimento de nariz',750],['Preenchimento labial',550],['Toxina botulínica',750]].sort());
  const tox=catalogo.find(i=>i.nome.startsWith('Toxina')),lab=catalogo.find(i=>i.nome==='Preenchimento labial'),nariz=catalogo.find(i=>i.nome==='Preenchimento de nariz');
- const dados={id:randomUUID(),paciente_id:paciente,titulo:'Procedimentos de teste',itens:[{procedimento_id:tox.id,quantidade:1,valor_unitario:1},{procedimento_id:lab.id,quantidade:2},{procedimento_id:nariz.id,quantidade:1}],pagamento:[{forma_pagamento:'pix',valor:300},{forma_pagamento:'credito',valor:2300,parcelas:6,canal_pagamento:'maquininha',bandeira:'visa'}]};
+ const dados={id:randomUUID(),paciente_id:paciente,titulo:'Procedimentos de teste',itens:[{procedimento_id:tox.id,quantidade:1},{procedimento_id:lab.id,quantidade:2},{procedimento_id:nariz.id,quantidade:1}],pagamento:[{forma_pagamento:'pix',valor:300},{forma_pagamento:'credito',valor:2300,parcelas:6,canal_pagamento:'maquininha',bandeira:'visa'}]};
  await assert.rejects(s.salvar({...dados,id:randomUUID(),itens:[{procedimento_id:lab.id,quantidade:1.5}]},u),/quantidade/);
  let salvo=await s.salvar(dados,u);assert.equal(Number(salvo.total),2600);assert.equal(Number(salvo.itens[0].valor_unitario),750);
  assert.equal((await pg.query('select count(*)::int n from lancamentos_financeiros')).rows[0].n,0);
