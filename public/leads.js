@@ -1689,6 +1689,18 @@ function mostrarFeedbackFinanceiro(texto, tipo = "sucesso") {
     feedback.hidden = false;
 }
 
+function mostrarConcluidoFinanceiro(texto) {
+    document.querySelector(".financeiro-concluido")?.remove();
+    const aviso = document.createElement("div");
+    aviso.className = "financeiro-concluido";
+    aviso.setAttribute("role", "status");
+    aviso.innerHTML = '<span class="financeiro-concluido-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><strong></strong>';
+    aviso.querySelector("strong").textContent = texto;
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.classList.add("saindo"), 2200);
+    setTimeout(() => aviso.remove(), 2700);
+}
+
 function definirCarregamentoFinanceiro(botao, carregando) {
     if (!botao) return;
     if (carregando) {
@@ -1731,7 +1743,8 @@ async function enviarLancamentoFinanceiro(dados, botao) {
         atualizarResumoReceita();
         aplicarFiltros();
         operacoesFinanceirasPendentes.delete(operacao.assinatura);
-        mostrarFeedbackFinanceiro("Lançamento registrado e adicionado ao histórico.");
+        fecharModalEdicao();
+        mostrarConcluidoFinanceiro("Lançamento concluído");
     } finally {
         definirCarregamentoFinanceiro(botao, false);
     }

@@ -95,6 +95,27 @@ async function executar(nome, visitanteId, dados, usuario) {
     }
     return data;
 }
+const JANELA_DUPLICADO_MS = 12 * 60 * 60 * 1000;
+async function bloquearLancamentoDuplicado(visitanteId, lancamento) {
+    const desde = new Date(Date.now() - JANELA_DUPLICADO_MS).toISOString();
+    const { data, error } = await supabase.from("lancamentos_financeiros")
+        .select("id, operacao_id")
+        .eq("visitante_id", visitanteId).eq("tipo", "atendimento")
+        .eq("valor", lancamento.valor).eq("forma_pagamento", lancamento.forma_pagamento)
+        .eq("parcelas", lancamento.parcelas).eq("descricao", lancamento.descricao)
+        .gte("criado_em", desde).limit(10);
+    if (error) throw erro("Não foi possível conferir lançamentos repetidos. Tente novamente.", 503);
+    // Reenvio da mesma operação é tratado pelo próprio registro (idempotente), não é duplicidade.
+    const iguais = (data || []).filter((item) => item.operacao_id !== lancamento.operacao_id);
+    if (!iguais.length) return;
+    const { data: reembolsos, error: erroReembolso } = await supabase.from("lancamentos_financeiros")
+        .select("reembolso_de_id").in("reembolso_de_id", iguais.map((item) => item.id));
+    if (erroReembolso) throw erro("Não foi possível conferir lançamentos repetidos. Tente novamente.", 503);
+    const reembolsados = new Set((reembolsos || []).map((item) => item.reembolso_de_id));
+    if (iguais.some((item) => !reembolsados.has(item.id))) {
+        throw erro("Já existe um lançamento igual para esta paciente (mesmo valor, descrição e forma de pagamento) registrado recentemente. Confira o histórico antes de lançar de novo.", 409);
+    }
+}
 async function registrar(visitanteId, dados, usuario) {
     const forma = pagamento(dados.forma_pagamento);
     const valor = Number(dados.valor), descricao = String(dados.descricao || "").trim();
@@ -107,6 +128,7 @@ async function registrar(visitanteId, dados, usuario) {
     } else {
         dados = { ...dados, canal_pagamento: null, bandeira: null };
     }
+    await bloquearLancamentoDuplicado(visitanteId, { operacao_id: dados.operacao_id, descricao, valor, forma_pagamento: forma, parcelas });
     return executar("kahenna_registrar_financeiro", visitanteId, { ...dados, descricao, valor, forma_pagamento: forma, parcelas }, usuario);
 }
 async function reembolsar(visitanteId, dados, usuario) {
