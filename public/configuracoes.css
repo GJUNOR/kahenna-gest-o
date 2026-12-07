@@ -42,4 +42,16 @@ label { display:block; margin-top:16px; color:#cbd5e1; font-size:.88rem; font-we
 input { width:100%; min-height:48px; margin-top:8px; padding:0 13px; border:1px solid #3b4b65; border-radius:11px; color:white; background:#101a2e; font:inherit; }
 .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }
 @media(max-width:800px){ .content{margin-left:0;padding:24px 16px 100px}.page-header{align-items:flex-start;flex-direction:column}.summary-card{grid-template-columns:1fr}.summary-card div{border-right:0;border-bottom:1px solid #2d3b52}.member{grid-template-columns:1fr}.sidebar{display:none!important} }
-a.secondary-button { display:inline-flex; align-items:center; text-decoration:none; }
+.valores-card { width:min(660px,100%); max-height:calc(100dvh - 40px); overflow:auto; }
+.valores-card .message { margin:16px 0 0; }
+.valores-lista { margin-top:18px; }
+.valor-linha { display:grid; grid-template-columns:minmax(0,1fr) 130px auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid #2d3b52; }
+.valor-linha strong,.valor-linha small { display:block; overflow:hidden; text-overflow:ellipsis; }
+.valor-linha small { margin-top:3px; color:#94a3b8; }
+.valor-linha input { margin-top:0; }
+.valor-linha .secondary-button { min-height:42px; }
+.valores-card form { margin-top:22px; }
+.valores-card h3 { margin:0; font-size:1rem; }
+.valores-novo { display:grid; grid-template-columns:1fr 150px 130px; gap:12px; }
+.valores-card select { width:100%; min-height:48px; margin-top:8px; padding:0 13px; border:1px solid #3b4b65; border-radius:11px; color:white; background:#101a2e; font:inherit; }
+@media(max-width:800px){ .valor-linha{grid-template-columns:1fr 110px}.valor-linha .secondary-button{grid-column:1/-1}.valores-novo{grid-template-columns:1fr} }

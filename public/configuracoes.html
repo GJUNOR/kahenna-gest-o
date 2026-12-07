@@ -38,6 +38,7 @@
     <main class="content">
         <header class="page-header">
             <div><h1>Equipe</h1><p>Convide secretárias e controle quem pode acessar o sistema.</p></div>
+            <button class="secondary-button" id="abrirValores" type="button"><i class="fa-solid fa-tags"></i> Valores dos procedimentos</button>
             <button class="primary-button" id="abrirConvite" type="button"><i class="fa-solid fa-user-plus"></i> Novo convite</button>
         </header>
 
@@ -52,11 +53,6 @@
             <div id="mensagem" class="message" hidden></div>
             <div id="listaEquipe" class="team-list"><p class="loading">Carregando equipe...</p></div>
         </section>
-
-        <section class="team-card">
-            <div class="section-title"><div><h2>Valores dos procedimentos</h2><p>Defina o valor padrão de cada procedimento. Na hora do orçamento você ainda pode digitar outro valor.</p></div></div>
-            <a class="secondary-button" id="abrirValoresProcedimentos" href="/orcamentos.html?configurar=1">Editar valores dos procedimentos</a>
-        </section>
     </main>
 </div>
 
@@ -69,6 +65,25 @@
             <label>Nome completo<input id="nome" name="nome" type="text" required maxlength="100" autocomplete="off"></label>
             <label>E-mail<input id="email" name="email" type="email" required maxlength="200" autocomplete="off"></label>
             <div class="modal-actions"><button class="secondary-button" id="cancelarConvite" type="button">Cancelar</button><button class="primary-button" id="enviarConvite" type="submit">Enviar convite</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="modalValores" hidden>
+    <div class="modal-card valores-card" role="dialog" aria-modal="true" aria-labelledby="tituloValores">
+        <button class="close-button" id="fecharValores" type="button" aria-label="Fechar">×</button>
+        <h2 id="tituloValores">Valores dos procedimentos</h2>
+        <p>Valor padrão de cada procedimento. Na hora do orçamento você pode digitar outro valor.</p>
+        <div id="mensagemValores" class="message" hidden></div>
+        <div id="listaValores" class="valores-lista"><p class="loading">Carregando valores...</p></div>
+        <form id="formNovoValor" autocomplete="off">
+            <h3>Novo procedimento</h3>
+            <div class="valores-novo">
+                <label>Nome<input id="novoNome" type="text" required maxlength="160" autocomplete="off"></label>
+                <label>Cobrança<select id="novoUnidade"><option value="procedimento">Por procedimento</option><option value="ml">Por ml</option></select></label>
+                <label>Valor (R$)<input id="novoValor" type="number" required min="0.01" max="1000000" step="0.01" inputmode="decimal" autocomplete="off"></label>
+            </div>
+            <div class="modal-actions"><button class="primary-button" id="adicionarValor" type="submit">Adicionar</button></div>
         </form>
     </div>
 </div>

@@ -79,3 +79,102 @@ form.addEventListener("submit", async (evento) => {
 });
 
 carregarEquipe().catch(() => mostrarMensagem("Não foi possível carregar a equipe.", true));
+
+// Valores padrão dos procedimentos (mesma tabela usada nos orçamentos das pacientes).
+const modalValores = document.getElementById("modalValores");
+const listaValores = document.getElementById("listaValores");
+const mensagemValores = document.getElementById("mensagemValores");
+const formNovoValor = document.getElementById("formNovoValor");
+let catalogo = [];
+
+function avisoValores(texto, erro = false) {
+    mensagemValores.textContent = texto;
+    mensagemValores.classList.toggle("error", erro);
+    mensagemValores.hidden = !texto;
+}
+
+async function apiCatalogo(opcoes) {
+    const resposta = await fetch("/api/orcamentos/catalogo", opcoes);
+    const resultado = await resposta.json();
+    if (!resposta.ok) throw new Error(resultado.mensagem || "Não foi possível atualizar os valores.");
+    return resultado;
+}
+
+function desenharValores() {
+    listaValores.innerHTML = "";
+    const ativos = catalogo.filter((p) => p.ativo);
+    if (!ativos.length) {
+        listaValores.innerHTML = '<p class="loading">Nenhum procedimento cadastrado.</p>';
+        return;
+    }
+    ativos.forEach((procedimento) => {
+        const linha = document.createElement("div");
+        linha.className = "valor-linha";
+        linha.innerHTML = '<div><strong></strong><small></small></div><input type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal"><button class="secondary-button" type="button">Salvar</button>';
+        linha.querySelector("strong").textContent = procedimento.nome;
+        linha.querySelector("small").textContent = procedimento.unidade === "ml" ? "Por ml" : "Por procedimento";
+        const campo = linha.querySelector("input");
+        campo.value = procedimento.valor;
+        campo.setAttribute("aria-label", "Valor de " + procedimento.nome);
+        const botao = linha.querySelector("button");
+        botao.addEventListener("click", async () => {
+            botao.disabled = true;
+            try {
+                const salvo = await apiCatalogo({
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ...procedimento, valor: campo.value })
+                });
+                catalogo = catalogo.map((p) => (p.id === salvo.id ? salvo : p));
+                desenharValores();
+                avisoValores("Valor atualizado.");
+            } catch (erro) {
+                avisoValores(erro.message, true);
+            } finally {
+                botao.disabled = false;
+            }
+        });
+        listaValores.appendChild(linha);
+    });
+}
+
+async function abrirValores() {
+    avisoValores("");
+    modalValores.hidden = false;
+    try {
+        catalogo = (await apiCatalogo()).procedimentos || [];
+        desenharValores();
+    } catch (erro) {
+        listaValores.innerHTML = "";
+        avisoValores(erro.message, true);
+    }
+}
+
+function fecharValores() { modalValores.hidden = true; formNovoValor.reset(); }
+document.getElementById("abrirValores").addEventListener("click", abrirValores);
+document.getElementById("fecharValores").addEventListener("click", fecharValores);
+modalValores.addEventListener("click", (evento) => { if (evento.target === modalValores) fecharValores(); });
+
+formNovoValor.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const botao = document.getElementById("adicionarValor");
+    botao.disabled = true;
+    try {
+        const novo = await apiCatalogo({
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id: crypto.randomUUID(),
+                nome: document.getElementById("novoNome").value.trim(),
+                unidade: document.getElementById("novoUnidade").value,
+                valor: document.getElementById("novoValor").value
+            })
+        });
+        catalogo.push(novo);
+        formNovoValor.reset();
+        desenharValores();
+        avisoValores("Procedimento cadastrado.");
+    } catch (erro) {
+        avisoValores(erro.message, true);
+    } finally {
+        botao.disabled = false;
+    }
+});
