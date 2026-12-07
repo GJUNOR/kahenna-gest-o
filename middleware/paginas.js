@@ -10,7 +10,7 @@ const agendaHTML=fsSync.readFileSync(path.join(__dirname,'../public/agenda.html'
 const agendaFormulario=agendaHTML.slice(agendaHTML.indexOf('<div class="schedule-modal"'),agendaHTML.indexOf('<script src="/auth-ui.js"'));
 const materiaisHTML=fsSync.readFileSync(path.join(__dirname,'../views/estoque-materiais.html'),'utf8');
 const PAGINAS=['dashboard.html','leads.html','agenda.html','estoque.html','orcamentos.html','fornecedores.html','arquivos.html','configuracoes.html'];
-const MENU=[['dashboard.html','Início','fa-chart-column',false],['leads.html','Pacientes','fa-user-group',false],['agenda.html','Agenda','fa-calendar-days',false],['estoque.html','Caixa','fa-wallet',true],['orcamentos.html','Orçamentos','fa-file-invoice-dollar',true],['fornecedores.html','Fornecedores','fa-truck-field',true],['arquivos.html','Arquivos','fa-folder-open',true],['configuracoes.html','Equipe','fa-users-gear',true]];
+const MENU=[['dashboard.html','Início','fa-chart-column',false],['leads.html','Pacientes','fa-user-group',false],['agenda.html','Agenda','fa-calendar-days',false],['estoque.html','Caixa','fa-wallet',true],['fornecedores.html','Fornecedores','fa-truck-field',true],['arquivos.html','Arquivos','fa-folder-open',true],['configuracoes.html','Equipe','fa-users-gear',true]];
 const ICONES_MENU={
  'orcamentos.html':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h3"/>',
  'dashboard.html':'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
